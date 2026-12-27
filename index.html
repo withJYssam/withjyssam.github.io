@@ -939,7 +939,7 @@ function hwCalc(P,s,X){
  const ar=a=>{const m=P.x[a];
   if(a==='t'){let A=one(1),B=one(2);const n=P.tn??2;if(P.tg2){const kd=i=>s['t'+i+'k']||(X.tk&&X.tk[s['t'+i+'n']])||'s';if(kd(1)==='g'&&kd(2)==='g'){if(A!=null)A*=1+P.tg2;if(B!=null)B*=1+P.tg2}}
    if(n===1){mx.t=tmax;return A==null&&B==null?null:Math.max(A??-1e9,B??-1e9)}
-   if(A==null||B==null)return null;if(n==='avg'){mx.t=tmax;return (A+B)/2}mx.t=2*tmax;return A+B}
+   if(A==null||B==null)return null;if(P.srs){const q=X.tm||{};mx.t=tmax;return (+s.t1+ +s.t2)/(q[s.t1n]+q[s.t2n])*100}if(n==='avg'){mx.t=tmax;return (A+B)/2}mx.t=2*tmax;return A+B}
   if(a==='t1'||a==='t2'){mx[a]=tmax;return one(+a[1])}
   if(a==='e'){mx.e=P.emx||Math.max(...P.et);return ok(s.e)?g9(P.et,s.e):null}
   if(a==='h'){mx.h=P.hmx||Math.max(...P.ht);return ok(s.h)?g9(P.ht,s.h):null}
