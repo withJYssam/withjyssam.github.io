@@ -883,7 +883,9 @@ const totRes=g=>{if(!noAdm(g))return null;const x=cutRes(g,mineOf(g));return x&&
 const totKey=({C,R})=>R.st==='only'?R.d/C.T*100:R.short!=null?-R.short/C.T:(R.gam!=null?R.gam:R.slack/C.S*20)+R.slack/C.S/2;
 // 목록 이름: 캠퍼스가 둘 이상인 대학만 지역을 남기고, 학과 뒤 전공 목록은 뺌
 const UB={};const ubase=u=>u.replace(/^국립/,'').replace(/\(.*\)$/,'');
-const rowName=(k,g)=>{const D=IPG[k].g;if(!UB[k]){UB[k]={};D.forEach(x=>(UB[k][ubase(x.u)]=UB[k][ubase(x.u)]||new Set()).add(x.u))}return (UB[k][ubase(g.u)].size>1?g.u:ubase(g.u))+' '+g.d.replace(/\((?:[^()]*[,·][^()]*)\)$/,'')};
+// 2027 요강에서 학과 이름이 바뀐 곳: 자료 연결은 옛 이름, 화면에는 새 이름
+const DNM={'국민대(서울)|스포츠산업레저학과':'스포츠산업경영학과','인천대(인천)|운동건강학부':'스포츠의학부','한경국립대(안성)|스포츠과학전공':'스포츠과학과'},dnm=g=>DNM[g.u+'|'+g.d]||g.d;
+const rowName=(k,g)=>{const D=IPG[k].g;if(!UB[k]){UB[k]={};D.forEach(x=>(UB[k][ubase(x.u)]=UB[k][ubase(x.u)]||new Set()).add(x.u))}return (UB[k][ubase(g.u)].size>1?g.u:ubase(g.u))+' '+dnm(g).replace(/\((?:[^()]*[,·][^()]*)\)$/,'')};
 function ipgList(k,q){
  const D=IPG[k],isS=k==='susi',srt='';if(!isS)D.g.forEach(scG);if(ui.ipreg&&!D.regs.includes(ui.ipreg))ui.ipreg='';
  let G=D.g.filter(g=>(!ui.ireg||(isS?g.t===ui.ireg:g.gun===ui.ireg))&&(isS||!ui.isil||(!!g.np||(INFO?.np||[]).includes(g.u+'|'+g.d+'|'+g.j))===(ui.isil==='n'))&&(isS||!ui.ipsc||(ui.ipsc==='s')===!!g._sc)&&(!ui.ipreg||g.r===ui.ipreg)&&(!q||g.s.includes(q)));
@@ -896,7 +898,7 @@ function ipgList(k,q){
   const op=ui.ipopen===k+':'+g.id,inf=isS?infShort[g.inf]:'';
   const gb=isS?(ui.ireg==='실기'&&g.t==='실기'||NBS.includes(ui.ireg)?'':GT[g.t]||g.t):g.gun+'군',dj=DUP.get(dk(g))>1?jShort(g.j):'';const hm=mineOf(g);
   const bar=g.lo!=null?`<i style="left:${Math.min(A.pos(g.lo),A.pos(g.hi))}%;width:${Math.abs(A.pos(g.hi)-A.pos(g.lo))}%"></i><em style="left:${A.pos(g.med)}%"></em>`:'';
-  const nd=noAdm(g),tc=nd?cutOf(g):null;if(nd&&!vd&&totRes(g))anyMe=true,cnt['총점 기준']=(cnt['총점 기준']||0)+1;return `<div class="ipr${op?' open':''}"><button class="iph" data-ipg="${g.id}" aria-expanded="${op}"><span class="u${gb?' gb':''}">${gb?`<i class="gunb">${esc(gb)}</i>`:''}<b>${esc(op?g.u+' '+g.d:rowName(k,g))}</b>${(t=>`<span class="chl${isS?' chs':''}">${t||`<span class="cschip sjc">${mv!=null||vd?'성적 비교':'성적 입력 전'}</span>`}</span>`)((dj?`<span class="cschip sjc">${esc(dj)}</span>`:'')+(vd&&(op||srt)?`<span class="tag ${vd[1]}${isS&&soft(g)&&!vd.q&&!vd.sj?' soft':''}">${vd[0]}</span>`:'')+rowGam(g,hm)+(vd&&vd.sj&&!cutChip(g,hm)?'<span class="cschip sjc">성적만 비교</span>':'')+(!vd&&!isS&&isSil(k,g)&&g.w2&&!cutOf(g)&&!elW(g)?.su?'<span class="cschip sjc">수능 미반영</span>':'')+(((chgOf(g)||{}).t||[]).length?`<span class="cschip chgc">${esc(chgShort(chgOf(g).t))}</span>`:'')+(tc&&g.xr?`<span class="cschip">${esc(g.xr)}</span>`:'')+(g.cs?`<span class="cschip">${g.tc?"사례":"학종 사례"} ${g.cs.length}건</span>`:'')+(g.tc?'<span class="tag soft amber">교사용</span>':''))}</span>${nd?'<span class="trk trk0">작년 합격자 자료 없음</span>':`<span class="trk">${bar}`}${nd?'':mv!=null?`<s style="left:${A.pos(mv)}%" title="나"></s>`:''}${nd?'':'</span>'}<span class="v">${tc?`<b class="tv">${tc.v}</b><small class="ipu">${tc.ns?'예상 실기':tc.only&&tc.h?'예상 학생부':'예상 총점'}</small>`:nd?`<small class="ipu">${g.of?`${g.of.r5.map(r=>r[2].toFixed(2)).join(' · ')}<br>${esc(g.of.vl||'상위 80%')}`:g.xr?esc(g.xr):'-'}</small>`:`<b>${fx(k,g.med)}</b>`}${isS||g.med==null?'':`<small class="ipu">${g._sc?'표준점수':'백분위'}</small>`}</span></button>${op?ipgDetail(k,g,mv,vd):''}</div>`};
+  const nd=noAdm(g),tc=nd?cutOf(g):null;if(nd&&!vd&&totRes(g))anyMe=true,cnt['총점 기준']=(cnt['총점 기준']||0)+1;return `<div class="ipr${op?' open':''}"><button class="iph" data-ipg="${g.id}" aria-expanded="${op}"><span class="u${gb?' gb':''}">${gb?`<i class="gunb">${esc(gb)}</i>`:''}<b>${esc(op?g.u+' '+dnm(g):rowName(k,g))}</b>${(t=>`<span class="chl${isS?' chs':''}">${t||`<span class="cschip sjc">${mv!=null||vd?'성적 비교':'성적 입력 전'}</span>`}</span>`)((dj?`<span class="cschip sjc">${esc(dj)}</span>`:'')+(vd&&(op||srt)?`<span class="tag ${vd[1]}${isS&&soft(g)&&!vd.q&&!vd.sj?' soft':''}">${vd[0]}</span>`:'')+rowGam(g,hm)+(vd&&vd.sj&&!cutChip(g,hm)?'<span class="cschip sjc">성적만 비교</span>':'')+(!vd&&!isS&&isSil(k,g)&&g.w2&&!cutOf(g)&&!elW(g)?.su?'<span class="cschip sjc">수능 미반영</span>':'')+(((chgOf(g)||{}).t||[]).length?`<span class="cschip chgc">${esc(chgShort(chgOf(g).t))}</span>`:'')+(tc&&g.xr?`<span class="cschip">${esc(g.xr)}</span>`:'')+(g.cs?`<span class="cschip">${g.tc?"사례":"학종 사례"} ${g.cs.length}건</span>`:'')+(g.tc?'<span class="tag soft amber">교사용</span>':''))}</span>${nd?'<span class="trk trk0">작년 합격자 자료 없음</span>':`<span class="trk">${bar}`}${nd?'':mv!=null?`<s style="left:${A.pos(mv)}%" title="나"></s>`:''}${nd?'':'</span>'}<span class="v">${tc?`<b class="tv">${tc.v}</b><small class="ipu">${tc.ns?'예상 실기':tc.only&&tc.h?'예상 학생부':'예상 총점'}</small>`:nd?`<small class="ipu">${g.of?`${g.of.r5.map(r=>r[2].toFixed(2)).join(' · ')}<br>${esc(g.of.vl||'상위 80%')}`:g.xr?esc(g.xr):'-'}</small>`:`<b>${fx(k,g.med)}</b>`}${isS||g.med==null?'':`<small class="ipu">${g._sc?'표준점수':'백분위'}</small>`}</span></button>${op?ipgDetail(k,g,mv,vd):''}</div>`};
  const H=new Map(G.map(g=>[g,rowOf(g)])),VO=['상향','소신','적정','안정'],gv=g=>{const v=vdOf(k,g,myV(k,g));return v?v[0]:totRes(g)?'총점 기준':''};
  const sum=anyMe?'':`<p class="sm mute" style="margin:0 0 6px">${G.length}개 학과${srt?'':' · 성적 입력 시 상향→소신→적정→안정 순으로 정렬됨'}</p>`;
  const ax=(A,l)=>`<div class="ipax"><span>대학 · 학과</span><div class="ax">${A.ticks.map(t=>`<span style="left:${A.pos(t)}%">${t}</span>`).join('')}</div><span style="text-align:right">${l}</span></div>`;
@@ -926,7 +928,7 @@ function hwCalc(P,s,X){
  const g9=(t,g)=>t[Math.min(9,Math.max(1,Math.round(g)))-1];
  const one=i=>{const p=s['t'+i+'p'],sd=s['t'+i];const kd=s['t'+i+'k']||(X.tk&&X.tk[s['t'+i+'n']])||'s',gb=1+(P.tg&&P.tg[kd]||0);
 
-  if(P.x.t==='pct')return ok(p)?p*gb:null;
+  if(P.x.t==='pct')return ok(p)?(P.pc?Math.min(P.pc,p*gb):p*gb):null;
     if(P.x.t==='vp'){if(!ok(p))return null;return X.vp(P.vpk?P.vpk[kd]:P.vp,p)*gb}
   if(P.x.t==='sp')return ok(sd)&&ok(p)?0.5*(+sd+ +p)*gb:null;
   if(P.x.t==='sr'){const n=s['t'+i+'n'],mx=X.tm&&X.tm[n];return ok(sd)&&mx?sd/mx*100:null}
@@ -941,8 +943,8 @@ function hwCalc(P,s,X){
   if(a==='t1'||a==='t2'){mx[a]=tmax;return one(+a[1])}
   if(a==='e'){mx.e=P.emx||Math.max(...P.et);return ok(s.e)?g9(P.et,s.e):null}
   if(a==='h'){mx.h=P.hmx||Math.max(...P.ht);return ok(s.h)?g9(P.ht,s.h):null}
-  const mb=a==='m'&&P.mg&&/미적|기하/.test(s.msub||'')?1+P.mg:1;
-  if(m==='pct'){mx[a]=100;return ok(s[a+'p'])?s[a+'p']*mb:null}
+  const mb=a==='m'&&P.mg&&(P.mo?/미적/:/미적|기하/).test(s.msub||'')?1+P.mg:1;
+  if(m==='pct'){mx[a]=100;return ok(s[a+'p'])?(P.pc?Math.min(P.pc,s[a+'p']*mb):s[a+'p']*mb):null}
   if(m==='g'){const t=P[a+'t'];mx[a]=Math.max(...t);return ok(s[a+'g'])?g9(t,s[a+'g']):null}
   mx[a]=(P.mx&&P.mx[a])||X.max[a];return ok(s[a])?s[a]*mb:null};
  let raw=0,bm=0,nr=0;const used=new Set();
@@ -957,6 +959,7 @@ function hwCalc(P,s,X){
  if(P.ea){if(!ok(s.e))return null;sc+=g9(P.ea,s.e)*(P.es??1)}
  if(P.ha){if(!ok(s.h))return null;sc+=g9(P.ha,s.h)*(P.hs??1)}
  if(P.add)sc+=P.add;
+ if(P.cap)sc=Math.min(P.cap,sc);
  return Math.round(sc*100)/100;
 }
 const HWTM={"생활과 윤리": 65, "윤리와 사상": 67, "한국지리": 67, "세계지리": 67, "동아시아사": 69, "세계사": 72, "경제": 68, "정치와 법": 77, "사회·문화": 67, "물리학Ⅰ": 69, "화학Ⅰ": 70, "생명과학Ⅰ": 70, "지구과학Ⅰ": 69, "물리학Ⅱ": 70, "화학Ⅱ": 75, "생명과학Ⅱ": 68, "지구과학Ⅱ": 67};const HWX={max:{k:139,m:139,t:100},tm:{...HWTM,'통합사회':68,'통합과학':69},tk:{...Object.fromEntries(Object.keys(HWTM).map((k,i)=>[k,i<9?'s':'g'])),'통합사회':'s','통합과학':'g'},vp:(c,p)=>INFO.vp.T[c][100-Math.round(+p)]};
