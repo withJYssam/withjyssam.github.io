@@ -949,7 +949,7 @@ function hwCalc(P,s,X){
   mx[a]=(P.mx&&P.mx[a])||X.max[a];return ok(s[a])?s[a]*mb:null};
  let raw=0,bm=0,nr=0;const used=new Set();
  for(const g of P.c){
-  if(g.a){const v=ar(g.a);if(v==null)return null;raw+=g.c*v;bm+=g.c*mx[g.a];nr+=g.c*v/mx[g.a];used.add(g.a);continue}
+  if(g.a){const v=ar(g.a);if(v==null)return null;raw+=P.rd?Math.round(g.c*v*100+1e-6)/100:g.c*v;bm+=g.c*mx[g.a];nr+=g.c*v/mx[g.a];used.add(g.a);continue}
   // 고르기: 각 후보를 0~1로 비교해서 큰 순서로 큰 계수 배정
   const L=g.pick.filter(a=>!(g.ex&&used.has(a))).map(a=>{const v=ar(a);return v==null?null:{a,v,r:v/mx[a]}}).filter(x=>x);if(L.length<g.c.length)return null;
   const cs=g.c.slice().sort((x,y)=>y-x);L.sort((x,y)=>(g.byRaw?y.v-x.v:y.r-x.r));
