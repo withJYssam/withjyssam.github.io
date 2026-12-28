@@ -1056,7 +1056,7 @@ function convDots(g,hc,mv){const M=hc.P.M,vals=[...hc.m.values()];if(mv!=null)va
   const dots=R.map(r=>{const v=hc.m.get(r),x=pos(v),b=Math.round(x/1.6),n=bins[b]=(bins[b]||0)+1;return [x,n,r,v]});
   const mx=Math.max(1,...Object.values(bins)),h=Math.min(Math.max(44,Math.ceil(mx/2)*9+18),130),mid=h/2,gap=Math.min(9,(h-12)/Math.max(1,mx));
   return `<div class="dpr"><span class="dpy">20${y}<br><span class="sm mute">${R.length}명</span></span><div class="dp" style="height:${h}px">${mv!=null?`<s style="left:${pos(mv)}%"><b>나</b></s>`:''}${dots.map(([x,n,r,v])=>`<i class="${r[1]?'c':''}" style="left:${x}%;top:${mid+(n>>1)*gap*(n%2?1:-1)}px" title="${r[1]?'충원':'최초'} ${v}"></i>`).join('')}</div></div>`}).join('');
- const P=hc.P,nt=[P.tg&&P.tg.g||P.tg2?'과탐 가산점은 과목을 몰라 빼고 계산함':''].filter(Boolean).join('.<br>');
+ const P=hc.P,nt=[P.tg&&P.tg.g||P.tg2?'과탐 가산점은 과목을 몰라 빼고 계산함':'',g.rn?esc(g.rn):''].filter(Boolean).join('.<br>');
  return `<h5 class="iph">합격자 환산점수 (올해 기준)</h5>${nt?`<p class="sm mute" style="margin:0 0 6px">${nt}</p>`:''}
  <div class="dpw">${rowsH}<div class="dpr"><span></span><div class="dpa">${ticks.map(t=>`<span style="left:${pos(t)}%">${t}</span>`).join('')}</div></div></div>
  <p class="sm mute dpl"><span><i></i>최초합격</span><span><i class="c"></i>충원합격</span>${mv!=null?'<span><s></s>나(내 2027 환산)</span>':''}</p>`}
