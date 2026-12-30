@@ -774,7 +774,7 @@ ui.my=ui.my||{};
 const saveMy=()=>{try{localStorage.setItem('ipgMy:'+SID,JSON.stringify(ui.my))}catch(e){}};
 const ipFold=()=>{try{return localStorage.getItem('ipgFold')==='1'}catch(e){return false}};
 document.addEventListener('toggle',e=>{if(e.target.id==='ipmeD'){if(ui.isec==='jungsi'||ui.isec==='susi'){ui.ipOpenJ=e.target.open;return}try{localStorage.setItem('ipgFold',e.target.open?'0':'1')}catch(x){}}},true);
-function mySum(isS,M){const f=v=>v!=null&&v!=='';if(isS)return f(M.s5)?'내신 '+M.s5+'등급':'';
+function mySum(isS,M){const f=v=>v!=null&&v!=='';if(isS){if(!f(M.s5))return '';const v=parseFloat(M.s5);return v>=1&&v<=5?'내신 '+M.s5+'등급':'1~5 사이로 입력 필요 (5등급제 내신)'}
  const a=[f(M.k)?'국 '+M.k:'',f(M.m)?'수 '+M.m:'',f(M.t1)||f(M.t2)?(M.gr==='2'?'통사·통과 ':'탐 ')+[M.t1,M.t2].filter(f).join('/'):'',f(M.e)?'영 '+M.e+'등급':''].filter(Boolean);
  return [M.gr==='2'?'2학년':'',a.length?a.join(' · ')+' (백분위)':''].filter(Boolean).join(' · ')}
 const isG2=()=>(ui.my||{}).gr==='2',myPre=()=>isG2()?'g2_':'';
@@ -840,7 +840,7 @@ function sjV(k,g,mv){const isS=k==='susi',W=elW(g);if(!W||!W.t)return null;if(!i
  if(x&&x.R.st==='only'){const {C,R}=x;d=R.d/C.T;ref=C.v;my=R.d+C.v}
  if(isS){if(ref==null){if(mv==null||!g.base.length)return null;B=g.base.slice().sort((a,b)=>b-a);const q=B[Math.floor(B.length*.3)],c=(g.Y[g.ly]||{}).c;ref=c!=null&&c<=9&&Math.abs(c59(c)-c59(q))<=1.5?c:q;my=mv;u='등급';d=(c59(ref)-c59(my))*HN1}}
  else{const h=hwMine(g),E=h.st==='ok'?eqBase(g):null;if(E&&E.length){B=E.slice().sort((a,b)=>a-b);my=h.v;const q=B[Math.floor(B.length*.3)],Y=g.Y[g.ly]||{};
-   if(ref==null){ref=Y.c!=null&&Y.cx==null&&h.M&&Y.mx&&Math.abs(Y.mx-h.M)/h.M<.02&&Math.abs(Y.c-q)/h.M<=.04?Y.c:q;d=(my-ref)/h.M}}
+   if(ref==null){ref=Y.c!=null&&Y.cx==null&&!Y.cs&&h.M&&Y.mx&&Math.abs(Y.mx-h.M)/h.M<.02&&Math.abs(Y.c-q)/h.M<=.04?Y.c:q;d=(my-ref)/h.M}}
   else if(ref==null){if(mv==null||!g.base.length)return null;B=g.base.slice().sort((a,b)=>a-b);ref=B[Math.floor(B.length*.3)];my=mv;u=g._sc?'표준점수':'백분위';d=(my-ref)/(g._sc?140:100)}}
  let n=Math.floor(2.5+d*W.s/100/(GAM1*W.t/100)+1e-9);
  if(n<0&&B&&B.length>=3&&(isS?my<=B[0]:my>=B[0]))n=0; // 작년에 더 낮은 성적으로 붙은 사람이 있으면 상향까지만
@@ -859,11 +859,11 @@ function ipgView(k,q){
  const D=IPG[k],isS=k==='susi',M=isS?(ui.my||{}):MY(),g2=!isS&&isG2(),pre=isS?'':myPre();
  const cap=isS?'2026·2025학년도 수시 체육계열 합격자 성적임. 줄마다 회색 막대는 최근 학년도 합격자 등급 범위, 빨간 점은 가운데(중앙값) 합격자임. 등급은 그 대학 방식으로 환산한 등급(없으면 일반교과 등급)임.'
   :'2026·2025학년도 정시 체육계열 합격자 성적임. 막대는 최근 학년도 합격자 분포이며, 대학별 반영 지표(표준점수 또는 백분위)의 반영 과목 평균을 기준으로 함. 표준점수는 탐구를 2배로 반영하고, 작년 합격자 성적은 올해 수능 기준으로 환산함. 영어는 등급제이므로 학과 선택 시 별도 표시함.';
- const inp=(f,l,ph,w)=>`<label class="ipf" style="${w?'max-width:'+w:''}"><span>${l}</span><input data-my="${pre+f}" type="number" inputmode="decimal" step="any" placeholder="${ph}" value="${esc(M[f]??'')}"></label>`;
+ const inp=(f,l,ph,w)=>`<label class="ipf" style="${w?'max-width:'+w:''}"><span>${l}</span><input data-my="${pre+f}" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${ph}" value="${esc(M[f]??'')}"></label>`;
  const sel=(f,l)=>`<label class="ipf" style="max-width:9.5em"><span>${l}</span><select data-my="${pre+f}"><option value="">선택</option>${Object.keys(HWTM).map(k=>`<option${M[f]===k?' selected':''}>${k}</option>`).join('')}</select></label>`;
  const form=isS?inp('s5','내 내신 (5등급)','예: 2.10','11em')+`<p class="sm mute" style="flex:1 1 16em;margin:0">해당 대학 내신 환산 등급을 입력하는 것이 가장 정확함. 담임쌤과 재영쌤에게 문의하시기 바랍니다.</p>`
   :(()=>{const ss=(f,o)=>`<select data-my="${pre+f}" aria-label="선택과목"><option value="">선택과목</option>${o.map(k=>`<option${M[f]===k?' selected':''}>${k}</option>`).join('')}</select>`;
-   const c=(f,l,ph)=>`<label class="ipf"><span>${l}</span><input data-my="${pre+f}" type="number" inputmode="decimal" step="any" placeholder="${ph}" value="${esc(M[f]??'')}"></label>`;
+   const c=(f,l,ph)=>`<label class="ipf"><span>${l}</span><input data-my="${pre+f}" type="text" inputmode="decimal" autocomplete="off" maxlength="7" placeholder="${ph}" value="${esc(M[f]??'')}"></label>`;
    const row=(n,sl,a,b,cc,ph)=>`<div class="ipsr"><div class="ipsh"><b>${n}</b>${sl||''}</div><div class="ipsg">${c(a,'표준점수',ph[0])}${c(b,'백분위',ph[1])}${c(cc,'등급',ph[2])}</div></div>`;
    const tsel=f=>`<select data-my="${pre+f}" aria-label="탐구 과목"><option value="">과목 선택</option>${Object.keys(HWTM).map(k=>`<option${M[f]===k?' selected':''}>${k}</option>`).join('')}</select>`;
    const tog=`<div class="row ipgr">${[['3','현 3학년 (2027 수능)'],['2','현 2학년 (2028 수능)']].map(([v,n])=>`<button class="chip sm" data-mygr="${v}" aria-pressed="${(g2?'2':'3')===v}">${n}</button>`).join('')}</div>`;
@@ -1156,7 +1156,7 @@ function ipgDetail(k,g,mv,vd){
  const lastOf=f=>{for(const y of g.ys.slice().sort((a,b)=>b-a)){const v=f(g.Y[y]||{});if(v!=null)return[y,v]}return null};
  const nT=g.n27!=null?['2027 모집',typeof g.n27==='string'?`<em class="ntx">${esc(g.n27==='이월'?'수시 이월 시만':g.n27)}</em>`:esc(g.n27+'명')]:(()=>{const x=lastOf(Y=>Y.n);return x?['20'+x[0]+' 모집',esc(x[1]+'명')]:['모집','-']})();
  const kT=g.k26?['2026 경쟁률',esc(g.k26)+'<small>:1</small>']:(()=>{const x=lastOf(kv);return x?['20'+x[0]+' 경쟁률',esc(x[1])+'<small>:1</small>']:['경쟁률','-']})();
- const cT=(()=>{const x=lastOf(cv);if(!x)return['70%컷','-'];const y0=g.Y[x[0]]||{},mx=!isS&&(y0.cx!=null?y0.cx:y0.mx);return['20'+x[0]+' 70%컷'+(g.own?' (추정)':'')+(!isS&&y0.cx?' (실기 포함)':''),esc(x[1])+(mx?`<small> /${esc(mx)}</small>`:'')]})();
+ const cT=(()=>{const x=lastOf(cv);if(!x)return['70%컷','-'];const y0=g.Y[x[0]]||{},mx=!isS&&(y0.cs?y0.cs[0]:y0.cx!=null?y0.cx:y0.mx);return['20'+x[0]+' 70%컷'+(g.own?' (추정)':'')+(!isS&&y0.cs?` (${y0.cs[1]})`:!isS&&y0.cx?' (실기 포함)':''),esc(x[1])+(mx?`<small> /${esc(mx)}</small>`:'')]})();
  const tiles=`<div class="iptl">${[nT,kT,cT].map(([a,b])=>`<div><span>${esc(a)}</span><b>${b}</b></div>`).join('')}</div>`;
  let me='',meE='',cmp='';if(g.of&&vd&&vd.a&&mv!=null)cmp=`<p class="cmpl">2026 합격자 중 나보다 낮은 사람 약 <b>${Math.round(vd.a[2]*100)}%</b> (추정)</p>`;
  const va=vd&&vd.a;if(mv!=null&&va){const nc=[g.base.length<3?`자료가 ${g.base.length}명뿐이므로 참고용으로만 활용`:'',g.ly<26?'2026 자료가 없어 2025 합격자와 비교함':''].filter(Boolean),nt=[isS&&soft(g)?'실기·서류 비중이 커서 내신은 참고용으로만 활용':'',vd.sj&&vd.df!=null?`실기 감수를 계산할 수 없어 성적 차이로 판정함. ${cutOf(g)?.only?'예상 점수':vd.pub?'70%컷':'작년 합격자 70% 위치'} ${vd.ref}${vd.u}보다 ${Math.abs(vd.df)}${vd.u} ${vd.df<0?(vd.u==='등급'?'낮은 성적임':'낮음'):(vd.u==='등급'?'좋은 성적임':'높음')}`:'',...(!isS&&!vd.q&&!vd.sj&&/안정|적정/.test(vd[0])&&(x=>x&&(x.R.short!=null||x.R.d<0))(cutRes(g,hwMine(g)))?[`작년 합격자 기준으로는 ${vd[0]}이지만, 올해 예상 총점은 작년보다 높음`,'아래 예상 총점도 함께 확인 필요']:[])].filter(Boolean);
@@ -1165,7 +1165,7 @@ function ipgDetail(k,g,mv,vd){
   me=ln||nt.length?`<div class="ipmy">${ln?`<p>${ln}</p>`:''}${nt.length?`<ul class="sm mute">${nt.map(t=>`<li>${t}</li>`).join('')}</ul>`:''}</div>`:'';
   if(ns)cmp=g.rn?`<p class="sm mute">${esc(g.rn)}</p>`:'';else if(!g.of)cmp=`<p class="cmpl">20${g.ly} 합격자 ${va[4]}명 중 나보다 낮은 사람 <b>${Math.round(va[2]*100)}%</b>${nc.length?`<br><span class="sm mute">${nc.join(' · ')}</span>`:''}</p>`;
   if(!isS){const E=parseFloat(MY().e);const ie=g.R.filter(r=>r[0]===g.ly&&/영/.test(r[7])).map(r=>r[10]).filter(v=>v!=null);if(ie.length)meE=`합격자 영어 등급 중앙값 ${mdn(ie)}등급${E>=1&&E<=9?` · 나 ${E}등급`:''}`}}
- const yrows=g.ys.slice().sort((a,b)=>b-a).map(y=>{const Y=g.Y[y]||{};return `<tr><th>20${y}</th><td>${Y.n!=null?Y.n+'명':'-'}</td><td>${kv(Y)?esc(kv(Y))+':1':'-'}</td><td>${cv(Y)?esc(cv(Y))+(!isS?(Y.cx?' / '+Y.cx+' (실기 포함)':Y.cx==null&&Y.mx?' / '+Y.mx:''):''):'-'}</td>${isS?`<td>${Y.a!=null?Y.a+(Y.sd!=null?' ± '+Y.sd:''):'-'}</td>`:''}</tr>`}).join('');
+ const yrows=g.ys.slice().sort((a,b)=>b-a).map(y=>{const Y=g.Y[y]||{};return `<tr><th>20${y}</th><td>${Y.n!=null?Y.n+'명':'-'}</td><td>${kv(Y)?esc(kv(Y))+':1':'-'}</td><td>${cv(Y)?esc(cv(Y))+(!isS?(Y.cs?' / '+Y.cs[0]+`<br><small class="mute">${Y.cs[1]}</small>`:Y.cx?' / '+Y.cx+'<br><small class="mute">실기 포함</small>':Y.cx==null&&Y.mx?' / '+Y.mx:''):''):'-'}</td>${isS?`<td>${Y.a!=null?Y.a+(Y.sd!=null?' ± '+Y.sd:''):'-'}</td>`:''}</tr>`}).join('');
  const ytab=`<div class="scroll"><table class="gt ipyt"><thead><tr><th>연도</th><th>모집</th><th>경쟁률</th><th>70%컷${isS?(g.own?' (추정)':''):' (환산)'}</th>${isS?'<th>최초합 평균</th>':''}</tr></thead><tbody>${yrows}</tbody></table></div>`;
  const info=infoPane(isS,g);
  const hc0=!isS?hwConv(g):null;
@@ -1175,7 +1175,7 @@ function ipgDetail(k,g,mv,vd){
  const pane=tab==='t'?admTab(k,g,hc0,yy,mv)
   :`${hc0?'':dotRows(k,g,mv)}${hc0?convDots(g,hc0,(()=>{const h=hwMine(g);return h.st==='ok'?h.v:null})()):''}${cmp}${g.ys.length>1?`<h5 class="iph">연도별 비교</h5>${ytab}`:''}`;
  let hwBox='';if(!isS&&!cutOf(g)?.nosu){const h=hwMine(g),Yl=g.Y[g.ly]||{};
-  if(h.st==='ok'){const cut=!h.P.nov&&!h.P.nocut&&Yl.c!=null&&Yl.cx==null&&Yl.mx&&h.M&&Math.abs(Yl.mx-h.M)/h.M<0.02?Yl.c:null;const df=cut!=null?Math.round((h.v-cut)*10)/10:null;
+  if(h.st==='ok'){const cut=!h.P.nov&&!h.P.nocut&&Yl.c!=null&&Yl.cx==null&&!Yl.cs&&Yl.mx&&h.M&&Math.abs(Yl.mx-h.M)/h.M<0.02?Yl.c:null;const df=cut!=null?Math.round((h.v-cut)*10)/10:null;
    hwBox=`<div class="hwbox"><span>2027 내 수능 환산점수</span><b>${h.v}<small>${h.M?' / '+Math.round(h.M):''}</small></b>${cut!=null?`<em class="${df>=0?'up':'down'}">20${g.ly} 70%컷 ${cut} · ${df>=0?'+':''}${df}</em>`:''}</div>`}
   else if(h.st==='need')hwBox=`<p class="sm mute hwneed">환산점수를 보려면 ${h.need.map(esc).join(', ')}을(를) 입력하시기 바랍니다.</p>`;
   else if(h.st==='wait')hwBox=`<p class="sm mute hwneed">${esc(h.P.wait)}</p>`;
@@ -1191,7 +1191,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||
  else if(d.ipt!=null){ui.iptab=d.ipt;$('#ipl').innerHTML=ipgList(k,qv());$('#ipl .ipt3')?.scrollIntoView({block:'start',behavior:'smooth'})}
  else if(b.id==='myClr'){const M={...(ui.my||{})};for(const x in M){if(k==='susi'?x==='s5':isG2()?x.startsWith('g2_'):(x!=='s5'&&x!=='gr'&&!x.startsWith('g2_')))delete M[x]}ui.my=M;saveMy();rInfo()}
  else if(d.mygr!=null){ui.my={...(ui.my||{}),gr:d.mygr};saveMy();rInfo()}});
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.my==null)return;ui.my={...(ui.my||{}),[t.dataset.my]:t.value};saveMy();{const el=document.querySelector('#ipmeD .ipsum');if(el){const S=ui.isec==='susi';el.textContent=mySum(S,S?(ui.my||{}):MY())}}clearTimeout(window.__myt);window.__myt=setTimeout(()=>{if(IPG[ui.isec])$('#ipl').innerHTML=ipgList(ui.isec,qv());else if(ui.isec==='vp'&&$('#vpOut'))$('#vpOut').innerHTML=vpRows(qv())},200)});
+// 소수점: 쉼표·전각 숫자·전각 점으로 입력해도 같은 숫자로 읽음
+const numFix=s=>{s=String(s).replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[,，．。·‚٫]/g,'.').replace(/[^0-9.]/g,'');const i=s.indexOf('.');return i<0?s:s.slice(0,i+1)+s.slice(i+1).replace(/\./g,'')};
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.my==null)return;if(t.inputMode==='decimal'&&!e.isComposing){const v=numFix(t.value);if(v!==t.value)t.value=v}ui.my={...(ui.my||{}),[t.dataset.my]:t.value};saveMy();{const el=document.querySelector('#ipmeD .ipsum');if(el){const S=ui.isec==='susi';el.textContent=mySum(S,S?(ui.my||{}):MY())}}clearTimeout(window.__myt);window.__myt=setTimeout(()=>{if(IPG[ui.isec])$('#ipl').innerHTML=ipgList(ui.isec,qv());else if(ui.isec==='vp'&&$('#vpOut'))$('#vpOut').innerHTML=vpRows(qv())},200)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='ipreg'){ui.ipreg=t.value;$('#ipl').innerHTML=ipgList(ui.isec,qv())}else if(t.id==='ipsc'){ui.ipsc=t.value;$('#ipl').innerHTML=ipgList(ui.isec,qv())}});
 /* 게시판 첨부 (사진·PDF) */
 const okAid=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(id);
@@ -1348,7 +1350,7 @@ let IMK=null,IMAP={};const IBUN={},IURL={};
 async function encUrl(n){if(IURL[n])return IURL[n];const m=IMAP[n];if(!m||!IMK)throw new Error('img');const B=await(IBUN[m[0]]=IBUN[m[0]]||fetch('img/e/'+m[0]+'.json').then(r=>{if(!r.ok)throw new Error('img');return r.json()}).catch(e=>{delete IBUN[m[0]];throw e}));if(IURL[n])return IURL[n];const u=URL.createObjectURL(new Blob([await dec(IMK,B64(B[m[1]]))],{type:/png$/.test(n)?'image/png':'image/jpeg'}));return IURL[n]=IURL[n]||u}
 const encShow=async(i,t)=>{const n=i.dataset.enc;try{const u=await encUrl(n);if(i.dataset.enc===n){i.src=u;i.removeAttribute('data-enc')}}catch(e){if(!t)setTimeout(()=>encShow(i,1),1500);else i.alt='그림을 불러오지 못함'}};
 const encIO=new IntersectionObserver(L=>L.forEach(x=>{if(x.isIntersecting){encIO.unobserve(x.target);encShow(x.target)}}),{rootMargin:'700px'});
-const encSet=i=>{const n=i.dataset.enc,m=IMAP[n];if(IURL[n]){i.src=IURL[n];i.removeAttribute('data-enc');return}if(m){i.setAttribute('width',m[2]);i.setAttribute('height',m[3]);i.style.aspectRatio=m[2]+'/'+m[3]}encIO.observe(i)};
+const encSet=i=>{const n=i.dataset.enc,m=IMAP[n];if(IURL[n]){i.src=IURL[n];i.removeAttribute('data-enc');return}if(m){i.setAttribute('width',m[2]);i.style.aspectRatio=m[2]+'/'+m[3]}encIO.observe(i)};
 new MutationObserver(M=>M.forEach(m=>m.addedNodes.forEach(x=>{if(x.nodeType!==1)return;if(x.matches('img[data-enc]'))encSet(x);x.querySelectorAll('img[data-enc]').forEach(encSet)}))).observe(document.documentElement,{childList:true,subtree:true});
 let KEYS=null;async function keys(){if(!KEYS){const r=await fetch('d/keys.json',{cache:'no-store'});if(!r.ok)throw new Error('keys');KEYS=await r.json()}return KEYS}
 async function openWith(kid,kek){const K=await keys(),e=K.u[kid];if(!e)return null;let me;try{me=JSON.parse(new TextDecoder().decode(await dec(kek,B64(e.c))))}catch(x){return null}return me}
