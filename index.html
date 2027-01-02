@@ -73,6 +73,7 @@ main{margin-top:-34px!important}.login{background:var(--navy)!important;padding-
 #lgM{color:var(--red);min-height:1.4em;margin:0}
 .lo{min-height:0;padding:2px 8px;font-size:12px;border-radius:6px;background:transparent;color:inherit;border:1px solid rgb(255 255 255/.5);margin-left:6px;vertical-align:middle}
 .homeMe .dh .row{display:none}.tpick{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:18px}.tpick .row{gap:6px;flex-wrap:wrap}
+.attgo{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:54px;padding:10px 16px;margin-bottom:12px;border-radius:14px;background:var(--navy);color:#fff;text-decoration:none}.attgo b{font-size:17px;white-space:nowrap}.attgo span{font-size:13px;opacity:.85;text-align:right}
 .tpick2{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;padding:12px 14px;background:var(--card);border-radius:14px}
 .hhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}.hhead h2{font-size:24px}
 .hc{background:var(--card);border-radius:16px;padding:14px 16px}.hcT{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
@@ -464,7 +465,7 @@ function rHomeNotes(){const all=notes(),pin=all.filter(n=>n.pin).sort(desc),up=a
  $('#homeNotes').innerHTML=loading()||(L.length?L.map(n=>`<a class="hn" href="#notices"><span class="hnT">${n.pin?'고정 · ':''}${esc(n.type||'공지')} · ${n.type==='일정'&&n.date>=TODAY?dday(n.date):fmtS(n.date)}</span><b>${esc(n.title)}</b></a>`).join('')+(more>0?`<p class="sm mute" style="margin:6px 0 0">외 ${more}개는 게시판에 있어요</p>`:''):'<p class="mute sm" style="margin:0">아직 올라온 공지가 없어요.</p>')}
 function rHome(){const me=S.students[SID];
  if(me?.teacher){const L=allStuds().filter(s=>!s.teacher);if(!L.find(s=>s.id===ui.hsel))ui.hsel=L[0]?.id;const cur=L.find(s=>s.id===ui.hsel);
-  $('#homeMe').innerHTML=loading()||(`<label class="tpick2"><span class="sm mute">선생님 보기 · 학생을 고르면 그 학생의 홈 화면이 보여요</span><select id="hselS">${L.map(s=>`<option value="${esc(s.id)}"${s.id===ui.hsel?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`+(cur?homeCard(cur):''));rHomeNotes();return}
+  $('#homeMe').innerHTML=loading()||(`${S.adm?`<a class="attgo" href="${esc(S.adm)}" target="_blank" rel="noopener"><b>출석 체크</b><span>관리자 사이트 출석부가 열림 ›</span></a>`:''}<label class="tpick2"><span class="sm mute">선생님 보기 · 학생을 고르면 그 학생의 홈 화면이 보여요</span><select id="hselS">${L.map(s=>`<option value="${esc(s.id)}"${s.id===ui.hsel?' selected':''}>${esc(s.name)}</option>`).join('')}</select></label>`+(cur?homeCard(cur):''));rHomeNotes();return}
  $('#homeMe').innerHTML=loading()||(me?.guest?'<div class="empty"><h2 style="margin-top:0">게스트로 둘러보는 중이에요</h2><p class="mute" style="margin:0">수시·정시 입결과 게시판을 볼 수 있어요. 출석률과 실기 기록은 학생 계정으로 들어오면 보여요.</p></div>':me?homeCard({...me,id:SID}):'<p class="mute">정보를 불러오지 못했어요</p>');rHomeNotes()}
 document.addEventListener('change',e=>{if(e.target.id==='hselS'){ui.hsel=e.target.value;rHome()}});
 
@@ -1398,7 +1399,7 @@ let KEYS=null;async function keys(){if(!KEYS){const r=await fetch('d/keys.json',
 async function openWith(kid,kek){const K=await keys(),e=K.u[kid];if(!e)return null;let me;try{me=JSON.parse(new TextDecoder().decode(await dec(kek,B64(e.c))))}catch(x){return null}return me}
 async function enter(me){const mk=B64(me.k);const get=async f=>JSON.parse(new TextDecoder().decode(await dec(mk,B64((await (await fetch('d/'+f+'?v='+(KEYS.v||''),{cache:'no-store'})).json()).d))));const[C1,C2]=await Promise.all([get('s.json'),get('n.json')]);const C={...C1,...C2};IMK=mk;setWm(me.me?.name||'');IMAP=C1.im||{};
  SID=me.sid;S.students={[me.sid]:me.me};if(me.all){for(const[sid,o]of Object.entries(me.all)){S.students[sid]=o.me}}S.att={};for(const[d,v]of Object.entries(me.att||{}))S.att[d]={m:{[me.sid]:v}};S.recs={};for(const[m,v]of Object.entries(me.recs||{}))S.recs[m]={v:{[me.sid]:v}};if(me.all){for(const[sid,o]of Object.entries(me.all)){for(const[d,v]of Object.entries(o.att||{}))(S.att[d]=S.att[d]||{m:{}}).m[sid]=v;for(const[m,v]of Object.entries(o.recs||{}))(S.recs[m]=S.recs[m]||{v:{}}).v[sid]=v}ui.hsel=ui.hsel||Object.keys(me.all)[0]}S.scores=me.scores||{};
- S.notices=C.notices||{};S.cfg=C.cfg||null;
+ S.notices=C.notices||{};S.cfg=C.cfg||null;S.adm=me.me?.teacher&&/^https:\/\/[a-z.]+\/artifact\//.test(C1.adm||'')?C1.adm:'';
  await Promise.all(Object.entries(C.files||{}).map(async([id,t])=>{try{const fr=await fetch('d/f_'+id+'.json?v='+(KEYS.v||''));const bl=new Blob([await dec(mk,B64((await fr.json()).d))],{type:t});BLOBS[id]=URL.createObjectURL(bl)}catch(x){}}));
  try{ui.my=JSON.parse(localStorage.getItem('ipgMy:'+SID)||'null')||{}}catch(x){ui.my={}}
  DATA_OK(C);canEd=false;conn='live';$('#login').hidden=true;render()}
